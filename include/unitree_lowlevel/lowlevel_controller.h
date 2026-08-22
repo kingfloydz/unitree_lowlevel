@@ -41,6 +41,8 @@ protected:
   size_t motiontime_ = 0;
 
   void switchControllerState();
+  virtual void updateFixStand() {};
+  virtual void updateGripperLoading() {};
   virtual void updateHighState() {};
   virtual void initHighController() {};
   virtual void resetHighController() {};
@@ -62,7 +64,8 @@ protected:
       IDLE           = 0,
       FixStand       = 1,
       PreIDLE        = 2,
-      HighController = 3
+      HighController = 3,
+      GripperLoading = 4
   };
 
   RobotState current_state_ = RobotState::IDLE;

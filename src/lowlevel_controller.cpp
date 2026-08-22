@@ -171,6 +171,35 @@ void LowLevelController::update() {
                        legged_base::yamlToEigenVec(node_["FixStand"]["q"]),
                        init_state_.joint_pos(), kp_, kd_);
 
+    updateFixStand();
+
+    // L1 + A -> GripperLoading
+    if (gamepad_.L1.pressed && gamepad_.A.on_press) {
+      std::cout << "[LowLevelController] L1 & A: GripperLoading..." << std::endl;
+      switchControllerState();
+      current_state_ = RobotState::GripperLoading;
+    // L2 + A -> PreIDLE
+    } else if (gamepad_.L2.pressed && gamepad_.A.on_press) {
+      std::cout << "[LowLevelController] L2 & A: PreIDLE..." << std::endl;
+      switchControllerState();
+      current_state_ = RobotState::PreIDLE;
+      // START -> HIGH CONTROLLER
+    } else if (gamepad_.start.on_press) {
+      std::cout << "[LowLevelController] Start: Using High Controller..." << std::endl;
+      switchControllerState();
+      current_state_ = RobotState::HighController;
+      resetHighController();
+    }
+    break;
+  }
+
+  case RobotState::GripperLoading: {
+    jnt_cmd_ = JointCommand::smoothInterp(motiontime_ / 500.,
+                       legged_base::yamlToEigenVec(node_["FixStand"]["q"]),
+                       init_state_.joint_pos(), kp_, kd_);
+
+    updateGripperLoading();
+
     // L2 + A -> PreIDLE
     if (gamepad_.L2.pressed && gamepad_.A.on_press) {
       std::cout << "[LowLevelController] L2 & A: PreIDLE..." << std::endl;
