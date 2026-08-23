@@ -62,8 +62,8 @@ class G1Adapter final : public ILeggedAdapter {
 
   enum JointIdx {
     WAIST_YAW = 12,
-    WAIST_PITCH = 13,
-    WAIST_ROLL = 14,
+    WAIST_ROLL = 13,
+    WAIST_PITCH = 14,
   };
 
 public:

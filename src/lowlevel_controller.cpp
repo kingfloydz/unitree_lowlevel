@@ -34,6 +34,9 @@ void LowLevelController::start(std::string config_file) {
   auto model_config_file = legged_base::getEnv("WORKSPACE") + "/" + node_["model_config_file"].as<std::string>();
   std::cout << "[LowLevelController] Load LeggedModel from " << model_config_file << std::endl;
   robot_model_.loadConfig(YAML::LoadFile(model_config_file));
+  if (node_["tau_max"]) {
+    robot_model_.setTauMaxOrder(legged_base::yamlToEigenVec(node_["tau_max"]));
+  }
 
   // Adapter selection: prefer explicit YAML, else infer from model DoF.
   const std::string robot = node_["robot"] ? node_["robot"].as<std::string>() : std::string("auto");
