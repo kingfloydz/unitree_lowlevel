@@ -21,7 +21,13 @@ export NetworkInterface=${IFACE}
 source /opt/ros/${ROS_DISTRO}/setup.bash
 source $WORKSPACE/install/setup.bash
 
-sudo ip link set dev lo multicast on
+# Enabling loopback multicast may require root. Do not make ROS setup depend on
+# an interactive sudo prompt; the interface setting is harmless if unavailable.
+if ! ip link set dev lo multicast on 2>/dev/null; then
+  if ! sudo -n ip link set dev lo multicast on 2>/dev/null; then
+    echo "Warning: could not enable multicast on lo; continuing with ROS setup" >&2
+  fi
+fi
 
 export ROS_DOMAIN_ID=0
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp

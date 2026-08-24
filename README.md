@@ -39,7 +39,7 @@ To run Unitree MuJoCo:
 
 ```bash
 source src/unitree_lowlevel/scripts/setup.sh lo <ros-distro>
-$WORKSPACE/src/unitree_mujoco/simulate/build/unitree_mujoco -i 0 -n lo
+ros2 run unitree_mujoco unitree_mujoco -r go2 -s scene_terrain.xml
 ```
 
 Once MuJoCo is running, start the controller node with the matching robot config in another terminal.
@@ -108,7 +108,7 @@ This script:
 
 - imports repositories listed in `scripts/lib.repos` and `scripts/src.repos`
 - builds and installs `unitree_sdk2`
-- downloads MuJoCo for simulation
+- builds the native MuJoCo ROS 2 package (MuJoCo must already be available under `src/unitree_mujoco/simulate/mujoco`)
 - builds the ROS 2 workspace with `colcon`
 
 ## Runtime Setup

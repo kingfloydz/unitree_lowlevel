@@ -35,26 +35,29 @@ colcon build --packages-up-to legged_base --cmake-args \
     -DPython3_EXECUTABLE=/usr/bin/python3
 source install/setup.bash
 
-# unitree_mujoco
-echo "=== Downloading Mujoco (Simulation Mode) ==="
-mkdir -p $HOME/.mujoco
-cd $HOME/.mujoco
-wget -nc https://github.com/google-deepmind/mujoco/releases/download/3.3.6/mujoco-3.3.6-linux-$(uname -m).tar.gz
-tar -xvf mujoco-3.3.6-linux-$(uname -m).tar.gz
+# Prepare the MuJoCo distribution expected by the native ROS 2 package.
+MUJOCO_VERSION="3.3.6"
+MUJOCO_ROOT="${HOME}/.mujoco"
+MUJOCO_DIR="${MUJOCO_ROOT}/mujoco-${MUJOCO_VERSION}"
+MUJOCO_ARCHIVE="${MUJOCO_ROOT}/mujoco-${MUJOCO_VERSION}-linux-$(uname -m).tar.gz"
+mkdir -p "${MUJOCO_ROOT}"
+if [[ ! -d "${MUJOCO_DIR}" ]]; then
+    wget "https://github.com/google-deepmind/mujoco/releases/download/${MUJOCO_VERSION}/mujoco-${MUJOCO_VERSION}-linux-$(uname -m).tar.gz" \
+        -O "${MUJOCO_ARCHIVE}"
+    tar -xf "${MUJOCO_ARCHIVE}" -C "${MUJOCO_ROOT}"
+fi
+MUJOCO_LINK="${PROJECT_DIR}/src/unitree_mujoco/simulate/mujoco"
+if [[ -e "${MUJOCO_LINK}" && ! -L "${MUJOCO_LINK}" ]]; then
+    echo "${MUJOCO_LINK} exists and is not a symlink; remove it or point it to MuJoCo ${MUJOCO_VERSION}." >&2
+    exit 1
+fi
+ln -sfn "${MUJOCO_DIR}" "${MUJOCO_LINK}"
 
-echo "=== Building Unitree Mujoco ==="
-cd $PROJECT_DIR/src/unitree_mujoco/simulate
-ln -s ~/.mujoco/mujoco-3.3.6 mujoco
-mkdir build
-cd build
-source $PROJECT_DIR/src/unitree_lowlevel/scripts/unitree_sdk_path.sh
-cmake .. -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_BUILD_TYPE=$BUILD_TYPE 
-make -j$(nproc)
-
-# Build
+# Build ROS 2 packages, including the native MuJoCo simulator.
 cd $PROJECT_DIR
 source /opt/ros/$ROS_DISTRO/setup.bash
-colcon build --packages-up-to unitree_sdk2 --cmake-args \
+colcon build --symlink-install --packages-up-to unitree_mujoco --cmake-args \
+    -DCMAKE_BUILD_TYPE=$BUILD_TYPE \
     -DPython3_EXECUTABLE=/usr/bin/python3
 source install/setup.bash
 colcon build --packages-up-to unitree_lowlevel --cmake-args \
