@@ -1,9 +1,30 @@
 
+#include <chrono>
+#include <ctime>
+#include <iomanip>
+#include <sstream>
+
 #include <yaml-cpp/yaml.h>
 #include <rclcpp/rclcpp.hpp>
 
 #include "unitree_lowlevel/lowlevel_controller.h"
 #include <logger/CsvLogger.h>
+
+namespace {
+
+std::string datedLogPath(const std::string& directory) {
+  const auto now = std::chrono::system_clock::now();
+  const std::time_t now_time = std::chrono::system_clock::to_time_t(now);
+  std::tm local_time{};
+  localtime_r(&now_time, &local_time);
+
+  std::ostringstream filename;
+  filename << "data_" << std::put_time(&local_time, "%Y-%m-%d_%H-%M-%S")
+           << ".csv";
+  return directory + filename.str();
+}
+
+}  // namespace
 
 int main(int argc, char* argv[]) {
   rclcpp::init(argc, argv);
@@ -23,8 +44,10 @@ int main(int argc, char* argv[]) {
 
   YAML::Node configNode = YAML::LoadFile(configFile);
 
-  std::string log_path;
-  log_path = legged_base::getEnv("WORKSPACE") + "/" + configNode["log_path"].as<std::string>() + "data.csv";
+  const std::string log_directory =
+      legged_base::getEnv("WORKSPACE") + "/" +
+      configNode["log_path"].as<std::string>();
+  const std::string log_path = datedLogPath(log_directory);
 
   CsvLogger& csvLogger = CsvLogger::getInstance();
   csvLogger.setCsvPath(log_path);

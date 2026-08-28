@@ -150,6 +150,13 @@ void LowLevelController::update() {
   legged_adapter_->getLeggedState(real_state_);
   updateHighState();
 
+  const bool log_tick = (loop_cnt_ % 10) == 0;
+  current_log_time_sec_ = static_cast<double>(loop_cnt_) * ll_dt_;
+  if (log_tick) {
+    CsvLogger::getInstance().beginFrame(
+        static_cast<int64_t>(current_log_time_sec_ * 1000.0));
+  }
+
   switch (current_state_) {
   case RobotState::IDLE: {
     for (size_t j = 0; j < robot_model_.nJoints(); j++) {
@@ -243,7 +250,9 @@ void LowLevelController::update() {
   }
 
   torqueClip();
-  jnt_cmd_.log("jnt_cmd_");
+  if (log_tick) {
+    jnt_cmd_.log("jnt_cmd_");
+  }
   // jnt_cmd_.resizeZero(robot_model_.nJoints());
   legged_adapter_->sendJointCmd(jnt_cmd_);
 
@@ -253,13 +262,16 @@ void LowLevelController::update() {
   double real_elapsed = duration<double>(steady_clock::now() - start_wall_).count();
   ave_freq_ = loop_cnt_/real_elapsed;
 
-  log();
+  if (log_tick) {
+    log();
+    CsvLogger::getInstance().commitFrame();
+  }
 }
 
 void LowLevelController::log(){
   CsvLogger& csvLogger = CsvLogger::getInstance();
   // csvLogger.update("sim_time", lowstate_msg_.tick*0.001);
-  csvLogger.update("controller_time", loop_cnt_*ll_dt_);
+  csvLogger.update("controller_time", current_log_time_sec_);
   csvLogger.update("state", static_cast<int>(current_state_));
   csvLogger.update("loop_time", duration_ms_);
   csvLogger.update("ave_freq", ave_freq_);

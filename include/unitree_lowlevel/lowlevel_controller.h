@@ -38,6 +38,7 @@ protected:
   std::chrono::steady_clock::time_point start_wall_;
   size_t loop_cnt_ = 0;
   double duration_ms_ = 0, ave_freq_ = 0;
+  double current_log_time_sec_ = 0.0;
   size_t motiontime_ = 0;
 
   void switchControllerState();
