@@ -152,10 +152,6 @@ void LowLevelController::update() {
 
   const bool log_tick = (loop_cnt_ % 10) == 0;
   current_log_time_sec_ = static_cast<double>(loop_cnt_) * ll_dt_;
-  if (log_tick) {
-    CsvLogger::getInstance().beginFrame(
-        static_cast<int64_t>(current_log_time_sec_ * 1000.0));
-  }
 
   switch (current_state_) {
   case RobotState::IDLE: {
@@ -264,7 +260,6 @@ void LowLevelController::update() {
 
   if (log_tick) {
     log();
-    CsvLogger::getInstance().commitFrame();
   }
 }
 
